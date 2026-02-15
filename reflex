@@ -1,0 +1,167 @@
+#!/usr/bin/env php
+<?php
+/*
+ * Reflex – PHP Testing Framework
+ * Copyright © Valvoid
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+use Valvoid\Box\Box;
+use Valvoid\Reflex\Options\Version;
+use Valvoid\Reflex\Reflex;
+
+$prefixes = require __DIR__ . "/state/prefixes.php";
+$root = dirname(__FILE__,
+
+    // extract from own relative path
+    substr_count($prefixes["Valvoid\\Reflex"], '/'));
+
+spl_autoload_register(function (string $loadable) use ($root, $prefixes)
+{
+    foreach ($prefixes as $prefix => $path)
+        if (str_starts_with($loadable, $prefix)) {
+            $suffix = substr($loadable, strlen($prefix));
+            $suffix = str_replace('\\', '/', $suffix);
+            $file = "$root$path$suffix.php";
+
+            if (file_exists($file)) {
+                require $file;
+                break;
+            }
+        }
+});
+
+try {
+    $options = getopt("vh", ["version", "help"]);
+
+    if ($options)
+        switch (array_key_first($options)) {
+            case 'version':
+            case 'v':
+                $version = (new Box)
+                    ->get(Version::class);
+
+                echo " ___ ___ ___ _    _____  __" .
+                    "\n| _ \ __| __| |  | __\ \/ / " .
+                    "\n|   / _|| _|| |__| _| >  < " .
+                    "\n|_|_\___|_| |____|___/_/\_\ " .
+                    "\n\n\033[4;32mReflex - PHP Testing Framework\033[0m" .
+                    "\nversion $version->semver\n\n";
+                exit;
+
+            case 'help':
+            case 'h': showHelp(0);
+            default: showHelp();
+        }
+
+    // remove filename
+    array_shift($argv);
+    $argv = array_filter($argv, fn ($argument) =>
+
+        // flag options only for now
+        // drop all with dash
+        $argument[0] !== '-');
+
+    $arguments = [];
+    $command = array_shift($argv) ??
+        showHelp();
+
+    // inflate inline config
+    foreach ($argv as $argument) {
+        $argumentParts = explode('=', $argument, 2);
+
+        if (!$argumentParts[0])
+            throw new Exception(
+                "Invalid '$argument' argument. An argument " .
+                "must be a non-empty 'key=value' entry."
+            );
+
+        $path = preg_split('/(?<!\\\\)\./', $argumentParts[0]);
+
+        // handle bool value
+        if (!isset($argumentParts[1]))
+            $argumentParts[1] = "";
+
+        elseif ($argumentParts[1] == "false")
+            $argumentParts[1] = false;
+
+        elseif ($argumentParts[1] == "true")
+            $argumentParts[1] = true;
+
+        // reset value
+        elseif ($argumentParts[1] == "null" ||
+            $argumentParts[1] == "")
+            $argumentParts[1] = null;
+
+        inflateArgumentValue($arguments, $path, $argumentParts[1]);
+    }
+
+    $reflex = (new Box)->get(Reflex::class,
+        config: $arguments);
+
+    if ($reflex->execute($command) === false)
+        exit(1);
+
+} catch (Throwable $exception) {
+    echo $exception->getMessage();
+    showHelp();
+}
+
+function showHelp(int $code = 1): void
+{
+    echo "\n\033[4;32musage\033[0m" .
+        "\nreflex [runner] ?args    Configured runner ID with optional args" .
+        "\nreflex [option]          Information" .
+
+        "\n\n\033[4;32mflag options\033[0m" .
+        "\n-h | --help              Display help information" .
+        "\n-v | --version           Show the currently installed Reflex version" .
+        "\n\n";
+
+    exit($code);
+}
+
+/**
+ * Inflates inline argument value.
+ *
+ * @param array $config Pointer inside runtime config.
+ * @param array $path Inline config path.
+ * @param mixed $value Value.
+ */
+function inflateArgumentValue(mixed &$config, array $path, mixed $value): void
+{
+    $key = array_shift($path);
+    $key = str_replace("\.", '.', "" . $key);
+
+    if ($key) {
+        if (!isset($config[$key]))
+            $config[$key] = null;
+
+        elseif (!is_array($config[$key]))
+            $config[$key] = [
+                $config[$key]
+            ];
+
+        inflateArgumentValue($config[$key], $path, $value);
+
+    // extend
+    } elseif (is_array($config))
+        $config[] = $value;
+
+    // add
+    else $config = $value;
+}

@@ -1,0 +1,16 @@
+{
+    "name": "Reflex",
+    "description": "Testing framework.",
+    "id": "valvoid/reflex",
+    "version": "1.0.0",
+    "structure": {
+        "/config": "extendable",
+        "/dependencies": "valvoid.com/valvoid/box/1.1.0",
+        "/state": "stateful"
+    },
+    "environment": {
+        "php": {
+            "version": "8.2.0"
+        }
+    }
+}
