@@ -2,10 +2,10 @@
     "name": "Reflex",
     "description": "Testing framework.",
     "id": "valvoid/reflex",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "structure": {
         "/config": "extendable",
-        "/dependencies": "valvoid.com/valvoid/box/1.1.0",
+        "/dependencies": "valvoid.com/valvoid/box/2.0.0||1.1.0",
         "/state": "stateful"
     },
     "environment": {
