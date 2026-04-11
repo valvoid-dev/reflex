@@ -231,7 +231,8 @@ class Schema implements Conditions
         $this->line = -1;
 
         foreach (array_reverse($trace) as $item)
-            if ($item["class"] === __CLASS__) {
+            if (isset($item["class"]) &&
+                $item["class"] === __CLASS__) {
                 $this->line = $item["line"];
 
                 return;
