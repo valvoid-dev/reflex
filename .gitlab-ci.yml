@@ -9,7 +9,7 @@ stages:
 
 build development package:
   stage: state
-  image: valvoid/fusion:1
+  image: valvoid/fusion:2
   variables:
     XDG_STATE_HOME: $CI_BUILDS_DIR/.state
   script:
