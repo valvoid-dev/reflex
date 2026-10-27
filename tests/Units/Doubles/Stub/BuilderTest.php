@@ -85,6 +85,20 @@ class BuilderTest extends Wrapper
             ->as("-");
     }
 
+    public function testExplicitNullReturn(): void
+    {
+        $builder = new Builder;
+        $builder->fake("method")
+            ->return("-")
+            ->return(null);
+
+        $this->validate($builder->execute("method"))
+            ->as("-");
+
+        $this->validate($builder->execute("method"))
+            ->asNull();
+    }
+
     public function testRepeat(): void
     {
         $builder = new Builder;
