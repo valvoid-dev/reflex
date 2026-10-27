@@ -194,7 +194,7 @@ class Builder implements Result, Hook, Expectation, Reference, Counter
             if (isset($entry["set"]))
                 $set = $entry["set"];
 
-            if (isset($entry["return"]))
+            if (array_key_exists("return", $entry))
                 $return = $entry["return"];
 
             // infinite or number
