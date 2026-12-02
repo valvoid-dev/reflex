@@ -2,6 +2,9 @@
 
 return [
     "structure" => [
-        "/configs" => ":valvoid/reflex/config"
+        "/configs" => ":valvoid/reflex/config",
+
+        // do not create standalone executable
+        "/reflex" => null
     ]
 ];

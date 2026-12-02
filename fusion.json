@@ -6,7 +6,8 @@
     "structure": {
         "/config": "extendable",
         "/dependencies": "valvoid.com/valvoid/box/2.0.0||1.1.0",
-        "/state": "stateful"
+        "/state": "stateful",
+        "/reflex": "executable"
     },
     "license": "GPL-3.0-or-later",
     "environment": {
