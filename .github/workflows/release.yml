@@ -1,0 +1,48 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      major:
+        description: 'Major version'
+        required: true
+        type: number
+      minor:
+        description: 'Minor version'
+        required: true
+        type: number
+      patch:
+        description: 'Patch version'
+        required: true
+        type: number
+
+permissions:
+  actions: read
+  contents: write
+
+env:
+  VERSION: ${{ inputs.major }}.${{ inputs.minor }}.${{ inputs.patch }}
+  PACKAGE_FILE: init-package.tar.gz
+
+jobs:
+  test_development:
+    uses: ./.github/workflows/dev_tests.yml
+
+  test_integration:
+    needs: test_development
+    uses: ./.github/workflows/integration_tests.yml
+    with:
+      version: ${{ inputs.major }}.${{ inputs.minor }}.${{ inputs.patch }}
+
+  create_release:
+    needs: test_integration
+    runs-on: ubuntu-latest
+    steps:
+      - name: create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$VERSION" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$VERSION"
