@@ -22,9 +22,8 @@
 $root = dirname(__DIR__);
 $tests = "$root/tests";
 
-return [
+$config = [
     "units" => [
-        "code" => "$root/src",
         "ignore" => "$root/src/Wrappers",
         "tests" =>  "$tests/Units"
     ],
@@ -32,3 +31,8 @@ return [
         "tests" =>  "$tests/Integrations",
     ]
 ];
+
+if (extension_loaded("xdebug"))
+    $config["units"]["code"] = "$root/src";
+
+return $config;
