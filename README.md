@@ -3,9 +3,6 @@
 Reflex is a PHP testing framework for defining, executing, and evaluating 
 tests to validate behavior and improve software quality.
 
-> [!important] 
-> This repository is a read-only mirror. For active development, contributions and issue tracking, visit the [GitHub](https://github.com/valvoid-dev).
-
 ## Documentation
 
 The separated [documentation repository](https://gitlab.com/valvoid/reflex/docs)
