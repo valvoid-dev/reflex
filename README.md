@@ -5,9 +5,8 @@ tests to validate behavior and improve software quality.
 
 ## Documentation
 
-The separated [documentation repository](https://gitlab.com/valvoid/reflex/docs)
-also has the [user-friendly output](https://valvoid.com/registry/packages/110/reflex-php-testing-framework/docs/prologue/reflex) and contains information about the
-following key features:
+The separate [documentation repository](https://github.com/valvoid-dev/reflex-docs)
+also has the [user-friendly version](https://valvoid.com/registry/packages/110/reflex-php-testing-framework/docs/prologue/reflex) and covers the following key features:
 
 - **Config Layers**: Merge config to use case or environment.
 - **Progressive Doubles**: Create stubs and mocks with less boilerplate code.
@@ -17,8 +16,7 @@ following key features:
 
 ## Contribution
 
-Each merge request serves as confirmation to transfer ownership to the project 
-and must meet the following criteria:
+Each merge request serves as confirmation of ownership transfer to the project and must meet the following criteria:
 
 - Own intellectual property.
 - Neutral content. Free from political bias, for example.
